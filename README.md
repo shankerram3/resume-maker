@@ -4,6 +4,7 @@ A smart resume generation system that uses AI to match and optimize your experie
 
 ## Features
 
+- 📤 **PDF Resume Upload & Extraction** - Upload existing PDF resumes and automatically extract structured data
 - 🎯 AI-powered bullet point matching using embeddings
 - 📝 Smart resume generation with LaTeX templates
 - 🔄 Reusable bullet point library with tagging
@@ -124,7 +125,39 @@ Once running, visit http://localhost:8000/docs for interactive API documentation
 
 ## Usage Guide
 
-### 1. Add Your Bullet Points
+### 1. Upload Existing Resume (NEW!)
+
+Upload a PDF resume to extract structured information automatically:
+
+```bash
+POST /api/upload
+Content-Type: multipart/form-data
+
+file: your_resume.pdf
+```
+
+The API will:
+- Extract text from the PDF using pdfplumber
+- Parse the text using AI (OpenAI GPT-4) or fallback to rule-based parsing
+- Return structured data including:
+  - Contact information (name, email, phone, LinkedIn, GitHub, etc.)
+  - Professional summary
+  - Work experience with descriptions
+  - Education details
+  - Skills and certifications
+  - Languages
+
+**Features:**
+- Supports PDF files up to 10MB
+- AI-powered parsing with GPT-4 for accurate extraction
+- Fallback to rule-based parsing if OpenAI API key is not provided
+- Validates PDF integrity before processing
+- Beautiful drag-and-drop upload interface
+
+**Frontend Usage:**
+Simply visit the application homepage and drag & drop your PDF resume, or click to browse files.
+
+### 2. Add Your Bullet Points
 
 ```bash
 POST /api/bullets
@@ -135,7 +168,7 @@ POST /api/bullets
 }
 ```
 
-### 2. Generate Resume from Job Description
+### 3. Generate Resume from Job Description
 
 ```bash
 POST /api/resumes/generate
@@ -146,7 +179,7 @@ POST /api/resumes/generate
 }
 ```
 
-### 3. Download PDF
+### 4. Download PDF
 
 ```bash
 GET /api/resumes/{resume_id}/download
@@ -209,6 +242,8 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ## Roadmap
 
+- [x] PDF resume upload and extraction
+- [x] AI-powered text parsing
 - [x] Basic resume generation
 - [x] AI-powered bullet matching
 - [x] Multiple templates
@@ -216,6 +251,8 @@ docker-compose -f docker-compose.prod.yml up -d
 - [ ] Chrome extension
 - [ ] Application tracking
 - [ ] A/B testing analytics
+- [ ] Resume editing after extraction
+- [ ] Save extracted data to database
 
 ## Contributing
 
