@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:18-alpine
 
 WORKDIR /app
 
@@ -8,11 +8,11 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
-# Copy application
+# Copy application code
 COPY . .
 
 # Expose port
-EXPOSE 3000
+EXPOSE 5173
 
-# Start dev server
+# Run the development server
 CMD ["npm", "run", "dev", "--", "--host"]
