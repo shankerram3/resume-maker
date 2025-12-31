@@ -54,3 +54,15 @@ htmlcov/
 # Uploads
 uploads/
 *.pdf
+
+# Python virtual environments
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Node modules
+node_modules/
+
