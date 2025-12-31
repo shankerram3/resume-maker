@@ -290,8 +290,11 @@ async def select_content(
     if not selected_experiences:
         # fallback from matched experiences list
         for match in result.get("experience_matches", [])[:4]:
+            exp_id = match.get("id")
+            if not exp_id:
+                continue
             selected_experiences.append({
-                "experience_id": match.get("id"),
+                "experience_id": exp_id,
                 "bullet_ids": [],
                 "relevance_score": match.get("score") or 0,
             })

@@ -171,6 +171,7 @@ async def create_job(
     if job_data.auto_analyze:
         processor = ProcessorService(llm_client)
         await processor.analyze_job_description(db, job.id, current_user.id)
+        await db.commit()
         await db.refresh(job)
     
     return JobDescriptionResponse(

@@ -183,6 +183,7 @@ async def create_project(
             bullet = ProjectBullet(
                 id=uuid4(),
                 project_id=project.id,
+                user_id=current_user.id,
                 original_text=bullet_data.original_text,
                 optimized_text=bullet_data.optimized_text,
                 category=bullet_data.category,
@@ -272,6 +273,7 @@ async def update_project(
             bullet = ProjectBullet(
                 id=uuid4(),
                 project_id=project.id,
+                user_id=current_user.id,
                 original_text=bullet_data.original_text,
                 optimized_text=bullet_data.optimized_text,
                 category=bullet_data.category,
@@ -601,7 +603,7 @@ async def process_experience(
     await processor.process_experience(db, experience.id, current_user.id)
     
     # Optionally generate/optimize bullets
-    if request.optimize_bullets if request else True:
+    if not request or request.optimize_bullets:
         optimizer = OptimizerService(llm_client)
         if experience.bullets:
             await optimizer.optimize_bullets(db, experience.id, current_user.id)
@@ -765,7 +767,7 @@ def _bullet_to_response(bullet: ExperienceBullet) -> ExperienceBulletResponse:
         category=bullet.category,
         keywords=bullet.keywords,
         has_placeholder=bullet.has_placeholder,
-        is_active=getattr(bullet, "is_active", bullet.is_primary),
+        is_active=bullet.is_primary,
     )
 
 
@@ -794,7 +796,7 @@ def _project_to_response(project: Project) -> ProjectResponse:
                 action_verb=b.action_verb,
                 category=b.category,
                 keywords=b.keywords,
-                is_active=getattr(b, "is_active", b.is_primary),
+                is_active=b.is_primary,
             ) for b in project.bullets
         ],
         created_at=project.created_at,
