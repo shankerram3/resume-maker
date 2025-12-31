@@ -562,7 +562,10 @@ async def delete_bullet(
     if not bullet:
         raise HTTPException(status_code=404, detail="Bullet not found")
     
-    await db.delete(bullet)
+    # Use execute with delete() instead of db.delete() which doesn't exist
+    await db.execute(
+        delete(ExperienceBullet).where(ExperienceBullet.id == bullet_id)
+    )
     await db.commit()
 
 

@@ -28,7 +28,6 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-package-lock.json
 yarn.lock
 dist/
 build/
@@ -53,7 +52,10 @@ htmlcov/
 
 # Uploads
 uploads/
+# Generated files
+backend/generated_resumes/
 *.pdf
+!frontend/public/*.pdf
 
 # Python virtual environments
 venv/
@@ -66,3 +68,9 @@ __pycache__/
 # Node modules
 node_modules/
 
+# Generated resumes
+backend/generated_resumes/
+
+# Archive files
+*.zip
+Archive.zip
