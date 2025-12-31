@@ -217,7 +217,7 @@ def _apply_profile_updates(profile: Profile, update_dict: dict):
         parts = full_name.split()
         if parts:
             profile.first_name = parts[0]
-            profile.last_name = ' '.join(parts[1:]) if len(parts) > 1 else None
+            profile.last_name = ' '.join(parts[1:]) if len(parts) > 1 else ""
     
     # Map summary -> summary_base
     if 'summary' in update_dict:
@@ -432,8 +432,10 @@ async def get_full_profile_root(
             location_parts.append(profile.location_country)
     location_str = ', '.join(location_parts) if location_parts else None
     
-    return FullProfileResponse(
-        profile=ProfileResponse(
+    # Build profile response only if profile exists
+    profile_response = None
+    if profile:
+        profile_response = ProfileResponse(
             id=str(profile.id),
             user_id=str(profile.user_id),
             full_name=' '.join(filter(None, [profile.first_name, profile.last_name])) or None,
@@ -448,7 +450,10 @@ async def get_full_profile_root(
             website_url=profile.personal_website,
             created_at=profile.created_at,
             updated_at=profile.updated_at,
-        ) if profile else None,
+        )
+    
+    return FullProfileResponse(
+        profile=profile_response,
         education=[
             education_to_response(e)
             for e in education
@@ -531,8 +536,10 @@ async def get_full_profile(
             location_parts.append(profile.location_country)
     location_str = ', '.join(location_parts) if location_parts else None
     
-    return FullProfileResponse(
-        profile=ProfileResponse(
+    # Build profile response only if profile exists
+    profile_response = None
+    if profile:
+        profile_response = ProfileResponse(
             id=str(profile.id),
             user_id=str(profile.user_id),
             full_name=' '.join(filter(None, [profile.first_name, profile.last_name])) or None,
@@ -547,7 +554,10 @@ async def get_full_profile(
             website_url=profile.personal_website,
             created_at=profile.created_at,
             updated_at=profile.updated_at,
-        ) if profile else None,
+        )
+    
+    return FullProfileResponse(
+        profile=profile_response,
         education=[
             education_to_response(e)
             for e in education
