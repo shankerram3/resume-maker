@@ -7,12 +7,13 @@ from typing import List, Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
 from app.api.deps import get_db, get_current_user, get_llm_client
+from app.db.database import async_session_maker
 from app.db.models import User, Experience, ExperienceBullet, Project, ProjectBullet
 from app.services.processor import ProcessorService
 from app.services.optimizer import OptimizerService
@@ -690,20 +691,26 @@ async def generate_bullets_from_description(
 
 @router.post("/batch-process", response_model=dict)
 async def batch_process_experiences(
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     llm_client: LLMClient = Depends(get_llm_client),
-    background_tasks: BackgroundTasks = BackgroundTasks(),
 ):
     """
     Process all unprocessed experiences in the background
     """
     processor = ProcessorService(llm_client)
     
-    # Count unprocessed
+    # Count unprocessed (check if processed_metadata is None or empty)
     result = await db.execute(
         select(Experience)
-        .where(Experience.user_id == current_user.id, Experience.is_processed == False)
+        .where(
+            Experience.user_id == current_user.id,
+            or_(
+                Experience.processed_metadata.is_(None),
+                Experience.processed_metadata == {}
+            )
+        )
     )
     unprocessed = result.scalars().all()
     
@@ -712,7 +719,9 @@ async def batch_process_experiences(
     
     # Process in background
     async def process_all():
-        await processor.batch_process_experiences(current_user.id)
+        # Create a new database session for the background task
+        async with async_session_maker() as bg_db:
+            await processor.batch_process_experiences(bg_db, current_user.id)
     
     background_tasks.add_task(process_all)
     
